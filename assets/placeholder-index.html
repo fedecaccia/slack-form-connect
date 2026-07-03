@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{PRODUCT_NAME}}</title>
+  <style>
+    :root { --primary: #0f766e; --text: #0f172a; --muted: #64748b; }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: #f8fafc;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    main { width: 100%; max-width: 440px; }
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    p.lead { color: var(--muted); margin-bottom: 32px; }
+    form { display: grid; gap: 12px; }
+    input, textarea {
+      font: inherit;
+      padding: 12px 14px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+    }
+    textarea { min-height: 96px; resize: vertical; }
+    button {
+      font: inherit;
+      font-weight: 600;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: default; }
+    #form-success { color: var(--primary); font-weight: 600; }
+    #form-error { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>{{PRODUCT_NAME}}</h1>
+    <p class="lead">
+      Placeholder page — replace this file with your Claude Design export.
+      The contact form below is already wired to Slack via /api/contact.
+    </p>
+
+    <form id="contact-form">
+      <input type="text" name="name" placeholder="Name" required />
+      <input type="email" name="email" placeholder="Email" required />
+      <textarea name="message" placeholder="Message"></textarea>
+
+      <!-- honeypot: humans never see or fill this -->
+      <input
+        type="text"
+        name="website"
+        tabindex="-1"
+        autocomplete="off"
+        aria-hidden="true"
+        style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;"
+      />
+
+      <button type="submit">Send</button>
+    </form>
+
+    <p id="form-success" hidden>Thanks! We'll be in touch within 24 hours.</p>
+    <p id="form-error" hidden>Something went wrong. Please try again.</p>
+  </main>
+
+  <script>
+    document.getElementById('contact-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const button = form.querySelector('[type="submit"]');
+      const data = Object.fromEntries(new FormData(form).entries());
+
+      button.disabled = true;
+      document.getElementById('form-error').hidden = true;
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        if (!response.ok) throw new Error('Request failed');
+        form.hidden = true;
+        document.getElementById('form-success').hidden = false;
+      } catch {
+        document.getElementById('form-error').hidden = false;
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

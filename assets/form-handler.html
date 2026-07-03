@@ -1,0 +1,54 @@
+<!--
+  Canonical form wiring for /api/contact.
+  Adapt the selector (#contact-form) and keep field names human-readable:
+  they are forwarded to Slack as-is (name, email, company, message...).
+  The honeypot input must be named "website" and visually hidden with
+  off-screen positioning (some bots skip fields that are display:none).
+-->
+
+<form id="contact-form">
+  <input type="text" name="name" placeholder="Name" required />
+  <input type="email" name="email" placeholder="Email" required />
+  <textarea name="message" placeholder="Message"></textarea>
+
+  <!-- honeypot: humans never see or fill this -->
+  <input
+    type="text"
+    name="website"
+    tabindex="-1"
+    autocomplete="off"
+    aria-hidden="true"
+    style="position:absolute; left:-9999px; width:1px; height:1px; opacity:0;"
+  />
+
+  <button type="submit">Send</button>
+</form>
+
+<p id="form-success" hidden>Thanks! We'll be in touch within 24 hours.</p>
+<p id="form-error" hidden>Something went wrong. Please try again.</p>
+
+<script>
+  document.getElementById('contact-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.target;
+    const button = form.querySelector('[type="submit"]');
+    const data = Object.fromEntries(new FormData(form).entries());
+
+    button.disabled = true;
+    document.getElementById('form-error').hidden = true;
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) throw new Error('Request failed');
+      form.hidden = true;
+      document.getElementById('form-success').hidden = false;
+    } catch {
+      document.getElementById('form-error').hidden = false;
+      button.disabled = false;
+    }
+  });
+</script>
